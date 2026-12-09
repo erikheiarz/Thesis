@@ -1,0 +1,18 @@
+source("files_production/study_20261027/variants.R")
+plan <- variant_out("comparison","application_plan.csv")
+if(!file.exists(plan)) stop("Anwendungsplan fehlt: zuerst V_PLAN rechnen")
+sources <- read.csv(variant_out("comparison","application_plan_sources.csv"),colClasses="character")
+if(any(!file.exists(sources$path))||any(unname(tools::md5sum(sources$path))!=sources$md5))
+  stop("Kalibriergrundlage geaendert: zuerst V_PLAN erneut rechnen")
+d <- read.csv(plan,stringsAsFactors=FALSE)
+rscript <- file.path(R.home("bin"),"Rscript.exe")
+for(i in seq_len(nrow(d))) {
+  v <- d[i,]; out <- variant_a_dir(v$filter,v$setting,"application",v$pca_id)
+  dir.create(out,recursive=TRUE,showWarnings=FALSE)
+  log <- file.path(out,"run.log")
+  if(file.exists(log)) study_archive_files(log,out)
+  cmd <- sprintf("STUDY_FILTER <- '%s'; STUDY_SETTING <- '%s'; STUDY_PCA <- '%s'; STUDY_AREA <- 'application'; source('files_production/study_20261027/run_a_variant.R')",v$filter,v$setting,v$pca_id)
+  cat(sprintf("[%d/%d] %s %s %s -> %s\n",i,nrow(d),v$filter,v$setting,v$pca_id,log));flush.console()
+  status <- system2(rscript,c("-e",shQuote(cmd)),stdout=log,stderr=log)
+  if(!identical(status,0L)) stop("A-Anwendungsvariante fehlgeschlagen: ",log)
+}
