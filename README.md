@@ -96,21 +96,22 @@ project_val/data/            Calibration area (UAV-SfM clip and GNSS data, same 
 
 ## Running the chain
 
-1. Clone the repository into a folder named `MS_kette_CSF011_KNN_v2`. The configuration files (`config_production.R`, `config.R`) stop if the working directory is not `.../MS_kette_CSF011_KNN_v2/project` or `.../MS_kette_CSF011_KNN_v2/project_val`.
+The step-by-step description, with links to every script, is in `ABLAUF.md`. In short, clone the repository into a folder named `MS_kette_CSF011_KNN_v2`, because the configuration files check this name, and copy the input data into `project/data/` and `project_val/data/`. Then start the chain from that folder:
 
-   ```
-   git clone <repository URL> MS_kette_CSF011_KNN_v2
-   ```
-
-2. Copy the input data into `project/data/` and `project_val/data/`.
-3. Start the steps from the chain folder in the order used for the thesis. Each script runs in its own R process, from `project_val/` for the calibration area and from `project/` for the application area.
-
-   ```
-   python _lauf/lauf.py --liste
-   python _lauf/lauf.py --weiter A0 B01 B00 A1 A2 A2W A2R A2P A3
-   python _lauf/lauf.py --weiter B02 B03 S0 S1A S1B S2
-   python _lauf/lauf.py --weiter V_CAL V_PLAN V_APP V_SEL V_AB V_MIC
-   ```
+```
+git clone https://github.com/erikheiarz/Thesis.git MS_kette_CSF011_KNN_v2
+cd MS_kette_CSF011_KNN_v2
+Rscript _lauf/pakete_installieren.R                   # Install the required R packages.
+python _lauf/lauf.py --pruefen                       # Check required packages and input files.
+python _lauf/lauf.py A0 B01 B00                      # Choose the terrain model, process the full area, and validate the choice.
+python _lauf/lauf.py A1 A2 A2S                       # Assess calibration data; calibrate both methods and test terrain-model sensitivity.
+python _lauf/lauf.py A2W A2R A2P                     # Set working parameters, run the selected analyses, and verify the settings.
+python _lauf/lauf.py A3                              # Test sensitivity to subsampling and parameter changes.
+python _lauf/lauf.py B02 B03 S0 S1A S1B S2           # Evaluate terrain and detect stems; run and summarise supporting method variants.
+python _lauf/lauf.py V_CAL V_PLAN V_APP V_SEL V_AB V_MIC  # Calibrate, run, and compare application-area variants; assess microrelief.
+python _lauf/lauf.py D_CAL SUB D_APP                 # Run Dalponte calibration/application comparisons and subsampling analyses.
+python _lauf/lauf.py B07 B08 DENS                    # Process ALS data, compare ground products, and test density-matched UAV data.
+```
 
 ### High-level processing order
 
@@ -123,52 +124,14 @@ The main analysis follows this dependency order:
 5. **B02 → B03 → B04 → B05 → B06:** Evaluate the terrain model, detect stems across the application area, compare methods, analyse stem tilt, and assess microtopography.
 6. **B07 → B08 → B09:** Process the ALS datasets, compare UAV and ALS ground products, and prepare the ALS chapter results.
 
-The order matters: the terrain-model choice precedes its application; calibration determines the working points before the application-area runs. Chapter-generation steps (`…K`) are supplementary to the corresponding analyses.
+The order matters: the terrain-model choice precedes its application, and calibration determines the working points before the application-area runs. Chapter-generation steps (`…K`) are supplementary to the corresponding analyses.
 
-4. The supplementary studies are started from `project/`.
-
-   ```
-   Rscript files_production/study_20261028/run_dalponte_calibration.R
-   Rscript files_production/study_20261028/run_subsampling_calibration.R
-   Rscript files_production/study_20261028/run_dalponte_application.R
-   Rscript files_production/study_20261028/run_dalponte_application_best.R
-   ```
-
-5. The ALS datasets are processed in two parts. `lauf.py` first runs step B07 once for all datasets. The ALS steps were then rerun after corrections to the workflow, namely the vertical gap rule for Method A, the method-specific UAV-SfM references and the field matching. These corrections are contained in the scripts of this repository. The final state of the thesis is therefore obtained by the following calls from `project/` (PowerShell). The runners `_lauf/rerun_als_*.ps1` document the original reruns.
-
-   ```
-   python _lauf/lauf.py --weiter B07
-   cd project
-   foreach ($d in "ALS_2025_G", "ALS_2023_680", "ALS_2025_680", "ALS_2025_R") {
-     Rscript files_production/$d/phase6_1_dtm.R
-     Rscript files_production/$d/phase6_2_normalize_chm.R
-     Rscript -e "RUN_SEG_COMPARISON <- FALSE; source('files_production/$d/phase6_3a_segmentation_ransac.R')"
-     Rscript files_production/$d/phase6_3b_stemonly_tiled_ransac.R
-     Rscript files_production/$d/phase6_4_compare_validate.R
-     Rscript files_production/$d/phase6_5_results_report.R
-   }
-   Rscript files_production/ALS/phase6_7_gesamtvergleich.R
-   Rscript files_production/ALS/phase6_7b_sensor_vergleich.R
-   cd ..
-   python _lauf/lauf.py B08
-   ```
-
-6. The density experiment thins the UAV-SfM cloud to the density of each ALS dataset. The second run keeps the thinned clouds and segmentations of the first run and uses the minimum inlier counts of the ALS result of the same density. It is the one reported in the thesis. All calls are made from `project/`.
-
-   ```
-   Rscript files_production/study_20261106_dichte/run_uav_ausduennung_als.R
-   Rscript files_production/study_20261106_dichte/feldbaeume_dichte.R
-   Rscript files_production/study_20261106_dichte/run_uav_ausduennung_als_inlier.R
-   Rscript -e "DICHTE_BASE <- 'S20261106_UAV_ALS_Dichte_ALSInlier'; source('files_production/study_20261106_dichte/feldbaeume_dichte.R')"
-   ```
-
-Outputs are written to `project_val/outputs/<step>` and `project/outputs_production/<step>`. Every call is logged with its return code and duration in `_lauf/STATUS.csv`, every output file with its SHA-256 checksum in `_lauf/AUSGABEN.csv`, and the versions of R and the packages in `_lauf/UMGEBUNG.txt`.
+Outputs are written to `project_val/outputs/<step>` and `project/outputs_production/<step>`. Every call is logged with its return code and duration in `_lauf/STATUS.csv`, every output file with its SHA-256 checksum in `_lauf/AUSGABEN.csv`, and the versions of R and the packages in `_lauf/UMGEBUNG.txt`. The complete chain takes about two to three days on a desktop computer, mostly in A0, V_APP, and B07.
 
 ### Notes on reproduction
 
 - `lauf.py`, `kalibrierung_weiter.py`, `dalponte_anwendung.py` and the `rerun_als_*.ps1` runners also call scripts that are not part of this repository. These are the chapter and figure generators and checks without results in the thesis. Such calls fail with a missing-file error. With `--weiter`, `lauf.py` continues after the error. After each run, the failed calls in `_lauf/STATUS.csv` should be checked, and only calls to missing scripts are expected there. The other runners stop at the first missing script, which is why the steps above call the R scripts directly.
 - `python _lauf/lauf.py --pruefen` requires the provenance file `HERKUNFT.csv`, which is not included.
-- Processing the application area and the ALS datasets takes several hours per step, the ALS steps more than a day in total.
 - `ABLAUF.md` documents all methodological decisions and changes to the original scripts.
 
 ## Citation
