@@ -1,0 +1,5 @@
+setting,tolerance,z_max,min_stem_points,pca_max_distance,max_z_gap,role
+R0,0.15,5,50,1,0.5,reference
+R1,0.15,5,30,1,0.5,minimum point contrast
+R2,0.10,5,30,1,0.5,tolerance contrast against R1
+R3,0.05,6,50,1,0.5,historical combined configuration

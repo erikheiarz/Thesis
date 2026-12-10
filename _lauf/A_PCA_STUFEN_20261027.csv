@@ -1,0 +1,4 @@
+pca_id,max_distance,role
+P1,1,reference
+P035,0.35,calibration-derived sensitivity
+Poff,Inf,no PCA filter

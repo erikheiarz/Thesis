@@ -1,0 +1,28 @@
+# Input data and results are not part of the repository
+/project/data/
+/project_val/data/
+/project/outputs_production/
+/project_val/outputs/
+
+# Run logs written by _lauf/lauf.py
+/_lauf/protokolle/
+/_lauf/STATUS.csv
+/_lauf/AUSGABEN.csv
+/_lauf/PROTOKOLLFEHLER.csv
+/_lauf/UMGEBUNG.txt
+/_lauf/arbeitspunkte_eingetragen.csv
+
+# R and Python by-products
+.RData
+.Rhistory
+.Rproj.user/
+Rplots.pdf
+__pycache__/
+*.pyc
+
+# Point clouds and rasters
+*.las
+*.laz
+*.tif
+*.tiff
+*.rds
