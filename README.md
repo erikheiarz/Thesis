@@ -101,14 +101,14 @@ git clone https://github.com/erikheiarz/Thesis.git MS_kette_CSF011_KNN_v2
 cd MS_kette_CSF011_KNN_v2
 Rscript _lauf/pakete_installieren.R
 python _lauf/lauf.py --pruefen
-python _lauf/lauf.py A0 B01 B00
-python _lauf/lauf.py A1 A2 A2S
-python _lauf/lauf.py A2W A2R A2P
-python _lauf/lauf.py A3
-python _lauf/lauf.py B02 B03 S0 S1A S1B S2
-python _lauf/lauf.py V_CAL V_PLAN V_APP V_SEL V_AB V_MIC
-python _lauf/lauf.py D_CAL SUB D_APP
-python _lauf/lauf.py B07 B08 DENS
+python _lauf/lauf.py A0 B01 B00 #Select the terrain model, apply it to the whole area and cross-check the selection.
+python _lauf/lauf.py A1 A2 A2S #Prepare the calibration area, calibrate both detection methods on their parameter grids and run them under both ground filters.
+python _lauf/lauf.py A2W A2R A2P #Select the working points, compute the detections at these points and check that every script uses them.
+python _lauf/lauf.py A3 #Examine the sensitivity on the calibration area by subsampling and by changing single parameters.
+python _lauf/lauf.py B02 B03 S0 S1A S1B S2 #Evaluate the terrain model, detect stems on the application area, derive MCC–TIN and compare all runs with the field-measured trees.
+python _lauf/lauf.py V_CAL V_PLAN V_APP V_SEL V_AB V_MIC #Calibrate, transfer and select the variants of Method A, then compare the methods, evaluate stem tilt and analyse the microrelief.
+python _lauf/lauf.py D_CAL SUB D_APP #Compare Li2012 with Dalponte2016, repeat the subsampling with the selected workflows and apply Dalponte2016 on the application area.
+python _lauf/lauf.py B07 B08 DENS #Process the ALS datasets, compare the ground points of the sensors and thin the UAV-SfM cloud to the ALS densities.
 ```
 
 Outputs are written to `project_val/outputs/<step>` and `project/outputs_production/<step>`. Every call is logged with its return code and duration in `_lauf/STATUS.csv`, every output file with its SHA-256 checksum in `_lauf/AUSGABEN.csv`, and the versions of R and the packages in `_lauf/UMGEBUNG.txt`. The complete chain takes about two to three days on a desktop computer, most of it in steps A0, V_APP and B07.
