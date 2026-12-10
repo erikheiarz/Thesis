@@ -112,6 +112,19 @@ project_val/data/            Calibration area (UAV-SfM clip and GNSS data, same 
    python _lauf/lauf.py --weiter V_CAL V_PLAN V_APP V_SEL V_AB V_MIC
    ```
 
+### High-level processing order
+
+The main analysis follows this dependency order:
+
+1. **A0 → B01 → B00:** Select a terrain-model recipe, apply it to the full area, and cross-check the selection.
+2. **A1 → A2:** Prepare and assess the calibration area, then calibrate both stem-detection methods and their parameters.
+3. **A2W → A2R → A2P:** Select working parameter sets from the calibration results, run the working-point analyses, and verify that the application runs use those settings.
+4. **A3:** Test sensitivity to point subsampling and parameter changes.
+5. **B02 → B03 → B04 → B05 → B06:** Evaluate the terrain model, detect stems across the application area, compare methods, analyse stem tilt, and assess microtopography.
+6. **B07 → B08 → B09:** Process the ALS datasets, compare UAV and ALS ground products, and prepare the ALS chapter results.
+
+The order matters: the terrain-model choice precedes its application; calibration determines the working points before the application-area runs. Chapter-generation steps (`…K`) are supplementary to the corresponding analyses.
+
 4. The supplementary studies are started from `project/`.
 
    ```
