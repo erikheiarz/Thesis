@@ -1,8 +1,8 @@
 # =============================================================================
 # GUETE DES GELAENDEMODELLS — KENNZAHLEN FUER DAS ERGEBNISKAPITEL
 # -----------------------------------------------------------------------------
-# Bodenhoehe der Kontrollpunkte: GNSS-Punkte S2 minus Stabhoehe, Pyramidenecken
-# minus ihre Hoehe ueber dem Boden (beides aus phase1b_dtm_evaluation.R). Die
+# Bodenhoehe der Kontrollpunkte: GNSS-Punkte S2 minus ROVER_H, Pyramidenecken
+# minus PYR_LEG (Werte und Begruendung in phase1b_dtm_evaluation.R). Die
 # beiden Messkampagnen haben keinen gemeinsamen Hoehenbezug; bewertet wird
 # deshalb die RMSE nach Abzug des mittleren Versatzes je Kampagne. Fuer die
 # Rankings der Parametersuche ist das sqrt(RMSE^2 - Bias^2).

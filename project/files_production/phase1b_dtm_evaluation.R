@@ -23,9 +23,13 @@ GNSS     <- "data/GNSS/DT_s2/s2_DT.csv"
 PYRAMIDS <- "data/GNSS/pyramids/20230725_Pyramids.csv"
 RANK1    <- "../project_val/outputs/A0_parametersuche/stage1_ranking.csv"
 RANK2    <- "../project_val/outputs/A0_parametersuche/stage2_ranking.csv"
-ROVER_H  <- 1.80            # m, Stabhoehe laut Feldblatt S2 (26.07.2023)
+# Korrektur 15.12.2026: Der Emlid-Export hat die Antennenhoehe (1,934 m = Stab 1,80 m + Antenne 0,134 m) schon
+# abgezogen. Die GNSS-Hoehen gelten also fuer den Boden, ein weiterer Abzug von 1,80 m war falsch. Die Pyramidenecken
+# wurden ohne Stab gemessen, der Export zog die Stabhoehe trotzdem ab; sie wird hier wieder addiert. Beides verschiebt
+# nur den konstanten Versatz um -1,80 m, der RMSE ohne Versatz und die DTM-Wahl bleiben gleich.
+ROVER_H  <- 0               # m, Abzug von den GNSS-Hoehen S2 (bis 15.12.2026: 1.80)
 # bis 23.10.2026 wurden 0.26 m (Pyramidenecken ueber dem Boden, nicht belegt) abgezogen
-PYR_LEG  <- 0               # m, seit 23.10.2026: eingetragene Hoehen der Pyramidenecken ohne Abzug
+PYR_LEG  <- -1.80           # m, Abzug von den Hoehen der Pyramidenecken (bis 15.12.2026: 0)
 HALB     <- 3               # m, halbe Kantenlaenge des Pyramidenausschnitts
 DTM_RES  <- 0.15
 # VERW     <- list(sloop_smooth = FALSE, class_threshold = 0.3, cloth_resolution = 0.3, rigidness = 2)   # verwendetes DTM: csf(FALSE, 0.3, 0.3, 2L) + tin() aus phase1_dtm.R, siehe dtm_herkunft.R

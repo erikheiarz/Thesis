@@ -267,12 +267,14 @@ VAL_HEIGHTS_TEST <- c(0.40, 0.60, 0.80, 1.00, 1.30)
 
 MAX_MATCH_DIST_M <- 2.0
 
-# Stabhoehe der GNSS-Punkte S2 laut Feldblatt (26.07.2023). Die fruehere
+# Abzug von den GNSS-Hoehen S2. Seit 15.12.2026 null, weil der Emlid-Export die
+# Antennenhoehe schon abgezogen hat (vorher 1.80 m Stabhoehe laut Feldblatt);
+# gleicher Wert wie in project/files_production/phase1b_dtm_evaluation.R. Die fruehere
 # empirische Restkorrektur von 1,123 m entfaellt: Sie glich nur den Versatz
 # dieser Messkampagne aus, die keinen gemeinsamen Hoehenbezug mit der
 # Pyramidenmessung hat. DTM-Fehler werden deshalb ohne Versatz bewertet
 # (phase1b_dtm_evaluation.R).
-ROVER_H <- 1.80   # m
+ROVER_H <- 0      # m
 
 
 # =============================================================================
@@ -364,7 +366,7 @@ message(sprintf("  BASE_PARAMS : min_pts=%d | stem_tol=%.2f | ransac_tol=%.3f | 
 message(sprintf("  ZONE_HEIGHTS: %s m", paste(ZONE_HEIGHTS, collapse = " / ")))
 message(sprintf("  BOOTSTRAP   : n=%d | inner_iter=%d | seed_base=%d",
                 BOOTSTRAP$n_boot, BOOTSTRAP$inner_iter, BOOTSTRAP$seed_base))
-message(sprintf("  ROVER_H     : %.2f m (Stabhoehe GNSS S2)", ROVER_H))
+message(sprintf("  ROVER_H     : %.2f m (Abzug GNSS-Hoehen S2)", ROVER_H))
 message(sprintf("  MASTER_SEED : %d", MASTER_SEED))
 
 # Warnung wenn Phase-1a-Ergebnis noch nicht existiert

@@ -46,8 +46,8 @@ cat(sprintf("[6.1] AOI-Wolke: %d Punkte | %.1f pts/m^2\n",
 
 # --- Kontrollpunkte wie bei UAV-SfM (B00): S2-GNSS und Pyramidenecken S2 -------
 # Seit 23.10.2026 (vorher S1 + S2 ohne Stabhoehe, Zellwert, RMSE mit Versatz).
-# Bodenhoehe: GNSS-Hoehe minus Stabhoehe, Pyramidenecken minus ihre Hoehe ueber
-# dem Boden; Werte und Pyramidendatei aus phase1b_dtm_evaluation.R. DTM-Hoehe
+# Bodenhoehe: GNSS-Hoehe minus ROVER_H, Pyramidenecken minus PYR_LEG (Werte, Begruendung
+# und Pyramidendatei aus phase1b_dtm_evaluation.R). DTM-Hoehe
 # bilinear. Gewaehlt wird nach RMSE ohne Hoehenversatz (mittleres Residuum je
 # Kampagne abgezogen), wie bei UAV-SfM. Jeder Kandidat muss alle Kontrollpunkte
 # in der AOI abdecken.

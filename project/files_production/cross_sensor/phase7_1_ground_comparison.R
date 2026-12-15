@@ -133,7 +133,7 @@ COVER_RES    <- 0.50     # Aufloesung fuer Abdeckung/Luecken im Score
 # GNSS (nur Berichterstattung, siehe Kopfkommentar Punkt 3)
 GNSS_CSV          <- "data/GNSS/DT_s2/s2_DT.csv"
 GNSS_COLUMN_SHIFT <- TRUE        # Name=Easting, Easting=Northing, Northing=Elevation
-ELEVATION_OFFSET  <- 1.80        # Stabhoehe laut Feldblatt S2; Fehler ohne Versatz bewertet
+ELEVATION_OFFSET  <- 0           # Export ohne Antennenhoehe, kein weiterer Abzug (bis 15.12.2026: 1.80); Fehler ohne Versatz bewertet
 
 # HEBEL: absoluten DTM-RMSE in den Score aufnehmen? Standard FALSE (Begruendung
 # im Kopfkommentar). TRUE reproduziert das urspruengliche Gewichtungsschema.
